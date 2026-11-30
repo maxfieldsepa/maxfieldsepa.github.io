@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is That Rounded Horizon?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Fraunces:opsz,wght@9..144,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+<style>
+/* Plan: a fixed canvas mountain sits behind dark glass panels. Scroll position sets how worn the ridge is
+   (jagged alpine to rounded forest) and how much forest cover it carries. Era stamps and numerals are set
+   like topographic map labels. Layout: essay paragraph on one side, its explainer cards on the other. */
+:root{
+  --night:#0b1620;
+  --panel:rgba(9,19,26,.88);
+  --panel-soft:rgba(13,27,34,.85);
+  --ink:#e9f0eb;
+  --ink-dim:#a9bab6;
+  --line:rgba(150,196,178,.26);
+  --green:#86c7a3;
+  --ember:#e6a45c;
+  --display:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --body:"Newsreader",Georgia,"Times New Roman",serif;
+  --label:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+main{position:relative;z-index:1}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+
+/* top bar */
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;height:46px;display:flex;align-items:center;gap:22px;padding:0 clamp(16px,3vw,32px);background:rgba(8,16,22,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-family:var(--label);text-transform:uppercase;letter-spacing:.09em;font-size:.95rem}
+.brand{text-decoration:none;font-weight:600;white-space:nowrap;color:var(--ink)}
+.links{display:none;gap:16px;flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.links a{text-decoration:none;color:var(--ink-dim);padding:4px 0;border-bottom:2px solid transparent}
+.links a b{color:var(--green);font-weight:600;margin-right:4px}
+.links a.on{color:var(--ink);border-bottom-color:var(--ember)}
+.links a:hover{color:var(--ink)}
+.now{margin-left:auto;color:var(--ink-dim);white-space:nowrap}
+.now em{font-style:normal;color:var(--ember)}
+.meter{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:transparent}
+.meter i{display:block;height:100%;width:100%;background:var(--ember);transform-origin:left center;transform:scaleX(0)}
+@media (min-width:1100px){.links{display:flex}.cur{display:none}}
+@media (max-width:560px){.bar{gap:12px;font-size:.9rem;letter-spacing:.06em}.hs{display:none}}
+
+/* hero */
+.hero{max-width:1240px;margin:0 auto;padding:calc(46px + 12vh) clamp(16px,4vw,48px) 0;min-height:74vh}
+.kicker{font-family:var(--label);text-transform:uppercase;letter-spacing:.16em;font-size:.95rem;color:var(--green);margin:0 0 14px;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(2.5rem,7.2vw,5.6rem);line-height:1.02;letter-spacing:-.025em;margin:0;max-width:17ch;text-wrap:balance;text-shadow:0 2px 28px rgba(0,0,0,.55)}
+.cue{margin:22px 0 0;max-width:33rem;color:#d6e2de;font-size:1.12rem;text-shadow:0 1px 14px rgba(0,0,0,.7)}
+
+/* parts */
+.part{max-width:1240px;margin:0 auto clamp(70px,18vh,180px);padding:0 clamp(16px,4vw,48px);scroll-margin-top:60px}
+.part-head{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;margin:0 0 26px;padding:16px 26px 18px 22px;max-width:780px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.num{grid-row:1 / span 2;font-family:var(--label);font-weight:600;font-size:clamp(3.4rem,8vw,5.4rem);line-height:.82;color:transparent;-webkit-text-stroke:1.3px var(--green);letter-spacing:.02em}
+.era{font-family:var(--label);text-transform:uppercase;letter-spacing:.16em;font-size:.98rem;color:var(--ember);font-weight:600;align-self:end}
+h2{font-family:var(--display);font-weight:500;font-size:clamp(1.65rem,3.2vw,2.35rem);line-height:1.12;letter-spacing:-.015em;margin:0;text-wrap:balance;align-self:start}
+.row{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:24px;align-items:start;margin:0 0 clamp(50px,15vh,150px)}
+.row:last-child{margin-bottom:0}
+.row.flip .essay{order:2}
+.row.flip .explain{order:1}
+@media (max-width:920px){.row{grid-template-columns:minmax(0,1fr);gap:18px}.row.flip .essay,.row.flip .explain{order:0}.part-head{grid-template-columns:1fr}.num{grid-row:auto}}
+
+.essay{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:22px clamp(18px,3vw,34px) 28px}
+.tag{display:flex;justify-content:flex-end;gap:12px;margin:0 0 12px;font-family:var(--label);text-transform:uppercase;letter-spacing:.15em;font-size:.82rem;color:var(--green);font-weight:600}
+.essay .text{margin:0;font-size:1.09rem;line-height:1.72}
+.explain{display:grid;gap:16px;min-width:0}
+.card{background:var(--panel-soft);border:1px solid var(--line);border-radius:4px;padding:16px 20px 18px;min-width:0}
+.card h3,.photos-head h3{font-family:var(--label);text-transform:uppercase;letter-spacing:.13em;font-size:.88rem;color:var(--green);margin:0 0 10px;font-weight:600}
+.card h4{font-family:var(--display);font-weight:500;font-size:1.08rem;margin:0 0 4px;line-height:1.25}
+.card p{margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
+.small{font-size:.95rem;color:var(--ink-dim);line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 11px;font-size:.95rem;background:rgba(134,199,163,.09);line-height:1.5}
+.chip.warm{background:rgba(230,164,92,.1);border-color:rgba(230,164,92,.35)}
+.list{margin:0 0 6px;padding:0;list-style:none;display:grid;gap:7px}
+.list li{padding-left:14px;position:relative;line-height:1.5}
+.list li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--green)}
+.list.warm li::before{background:var(--ember)}
+.list b{font-weight:600}
+.btn{font-family:var(--label);text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;font-weight:600;padding:7px 14px;border:1px solid var(--green);background:transparent;color:var(--green);border-radius:3px;cursor:pointer}
+.btn:hover{background:rgba(134,199,163,.14)}
+.btn[aria-pressed="true"]{background:var(--green);color:#082016}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+input[type=range]{width:100%;accent-color:var(--ember);margin:6px 0 4px}
+.lab{display:flex;justify-content:space-between;gap:12px;font-size:.98rem}
+svg{display:block;max-width:100%;height:auto}
+
+/* deep time axis and steps */
+.axis{position:relative;height:50px;margin:2px 0 8px}
+.axis .track{position:absolute;left:0;right:0;top:20px;height:3px;background:var(--line);border-radius:2px}
+.axis .band{position:absolute;top:17px;height:9px;border-radius:2px;opacity:.6}
+.axis .b1{background:var(--ember)}
+.axis .b2{background:var(--green)}
+.axis .pin{position:absolute;top:12px;width:2px;height:20px;background:var(--ink-dim);transform:translateX(-1px);transition:height .2s,top .2s,background .2s,width .2s}
+.axis .pin.on{background:var(--ember);height:32px;top:6px;width:3px}
+.axis .ax{position:absolute;top:36px;font-family:var(--label);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)}
+.steps{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.steps li{padding:9px 12px 10px 14px;border-left:3px solid var(--line);background:rgba(255,255,255,.025)}
+.steps li.on{border-left-color:var(--ember);background:rgba(230,164,92,.09)}
+.steps b{display:block;font-family:var(--label);text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:.98rem;color:var(--ink)}
+.steps span{display:block;color:var(--ink-dim);font-size:.98rem;line-height:1.5}
+.steps.num-steps{counter-reset:st}
+.steps.num-steps li{counter-increment:st}
+.steps.num-steps b::before{content:counter(st) "  ";color:var(--ember)}
+
+/* rock transform */
+.meta-row{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.sw{width:60px;height:42px;border-radius:3px;background:var(--c0);transition:background .9s ease;position:relative;overflow:hidden}
+.baked .sw{background:var(--c1)}
+.sw.sheen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.4) 46%,transparent 62%);opacity:0;transition:opacity .9s}
+.baked .sw.sheen::after{opacity:1}
+.meta-row strong{display:block;font-family:var(--label);text-transform:uppercase;letter-spacing:.08em;font-size:1rem;font-weight:600}
+.meta-row span.n{color:var(--ink-dim);font-size:.96rem;line-height:1.45;display:block}
+
+/* share bars */
+.share{margin:0 0 12px}
+.share .lab{margin-bottom:4px}
+.share .tr{height:12px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.share .tr i{display:block;height:100%;background:var(--green)}
+
+/* zones svg */
+.zone{opacity:.0;transition:opacity .3s}
+.zone.on{opacity:1}
+#zonePanel{min-height:7.5rem}
+
+/* furnace */
+.readout{display:flex;gap:26px;flex-wrap:wrap;margin:6px 0 10px}
+.readout strong{display:block;font-family:var(--display);font-weight:500;font-size:2rem;line-height:1.05;font-variant-numeric:tabular-nums}
+.readout span{color:var(--ink-dim);font-size:.95rem}
+.acre-grid{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;margin:12px 0 10px}
+.acre-grid i{aspect-ratio:1;background:#2f6a4f;border-radius:1px}
+.acre-grid i.cut{background:var(--ember)}
+dl.facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px}
+dl.facts dt{font-family:var(--label);text-transform:uppercase;letter-spacing:.1em;color:var(--green);font-size:.9rem;font-weight:600;padding-top:2px}
+dl.facts dd{margin:0;line-height:1.5}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;counter-reset:f;margin:0 0 4px}
+.flow>div{border:1px solid var(--line);padding:10px 12px 12px;background:rgba(255,255,255,.025);counter-increment:f}
+.flow>div::before{content:counter(f);display:block;font-family:var(--label);font-weight:600;font-size:1.5rem;line-height:1;color:var(--ember);margin-bottom:4px}
+.flow b{display:block;font-family:var(--label);text-transform:uppercase;letter-spacing:.08em;font-size:.98rem;font-weight:600}
+.flow span{display:block;color:var(--ink-dim);font-size:.95rem;line-height:1.45}
+@media (max-width:520px){.flow{grid-template-columns:minmax(0,1fr)}}
+
+/* recovery */
+.tri{display:grid;gap:14px}
+.tri>div{border-left:3px solid var(--green);padding:2px 0 2px 14px}
+.tri>div:nth-child(1){border-left-color:var(--ember)}
+.tri h4{font-family:var(--label);text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;font-weight:600;margin:0 0 6px}
+.tri .list{font-size:.98rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 3px minmax(0,1fr);gap:14px;margin:8px 0 4px}
+.split .sp-line{background:var(--ember);border-radius:2px}
+.split b{display:block;font-family:var(--display);font-weight:500;font-size:1.05rem;line-height:1.25;margin-bottom:3px}
+.split span{color:var(--ink-dim);font-size:.95rem;line-height:1.45;display:block}
+.split-cap{font-family:var(--label);text-transform:uppercase;letter-spacing:.14em;font-size:.88rem;color:var(--ember);font-weight:600;text-align:center;margin:0}
+
+/* hourglass */
+.hg{display:flex;justify-content:center;padding:6px 0 2px}
+.hg svg{width:110px;height:auto}
+.stream{stroke-dasharray:3 4;animation:fall .7s linear infinite}
+@keyframes fall{to{stroke-dashoffset:-14}}
+
+/* works cited and spacers */
+.spacer{height:44vh}
+.cites-wrap{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:24px clamp(18px,3vw,36px) 30px;max-width:900px}
+.cites-wrap h2{margin-bottom:16px}
+.cites{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cites li{padding-left:2.2em;text-indent:-2.2em;font-size:.98rem;line-height:1.55;overflow-wrap:anywhere}
+.end{height:46vh;display:flex;align-items:flex-end;justify-content:center;padding:0 16px 36px;font-family:var(--label);text-transform:uppercase;letter-spacing:.16em;font-size:.9rem;color:#dbe6e1;text-shadow:0 1px 12px rgba(0,0,0,.6);text-align:center}
+
+/* photos */
+.ph{display:block;width:100%;padding:0;margin:0;border:0;background:none;color:inherit;cursor:zoom-in;line-height:0}
+.ph img{display:block;width:100%;height:auto;background:#12222b}
+.wide{position:relative;margin:0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.wide .ph img{aspect-ratio:21/8;object-fit:cover;object-position:50% 62%}
+.wide.low .ph img{aspect-ratio:3/1;object-position:50% 52%}
+.wide figcaption{position:absolute;left:0;right:0;bottom:0;padding:46px clamp(16px,3vw,28px) 14px;background:linear-gradient(to top,rgba(4,10,14,.88),rgba(4,10,14,0));pointer-events:none;font-size:1rem;line-height:1.4;color:var(--ink)}
+@media (max-width:700px){.wide .ph img,.wide.low .ph img{aspect-ratio:4/3}}
+.fig{margin:0;min-width:0}
+.fig figcaption,.reel figcaption{font-size:.92rem;line-height:1.4;color:var(--ink-dim);margin-top:8px}
+.fig .ph img,.reel .ph img{border-radius:3px}
+.fig.crop .ph img{aspect-ratio:4/3;object-fit:cover;object-position:50% 48%}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.photos{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px clamp(16px,2.5vw,24px) 14px;min-width:0}
+.photos-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.photos-head h3{margin:0}
+.arrows{display:flex;gap:8px}
+.arrows .btn{padding:3px 13px 5px;font-size:1.25rem;line-height:1}
+.reel{--h:300px;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.reel figure{flex:none;width:calc(var(--h) * var(--ar));max-width:86vw;margin:0;scroll-snap-align:start}
+.sp-reel{--h:330px}
+.sp-reel figure.sp{width:clamp(250px,calc(var(--h) * var(--ar)),430px)}
+.sp-reel .ph img{height:var(--h);object-fit:cover;object-position:var(--op,50% 50%)}
+.sp-meta{padding-top:10px}
+.sp-zone{display:inline-block;font-family:var(--label);text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid;line-height:1.4}
+.z-ridge{color:#86c7a3;background:rgba(134,199,163,.14);border-color:rgba(134,199,163,.5)}
+.z-ravine{color:#7ec0dc;background:rgba(90,167,196,.16);border-color:rgba(90,167,196,.55)}
+.z-under{color:#e6a45c;background:rgba(230,164,92,.14);border-color:rgba(230,164,92,.5)}
+.sp-meta h4{margin:8px 0 4px;font-family:var(--display);font-size:1.15rem;font-weight:500;line-height:1.2;color:var(--ink)}
+.sp-meta h4 i{display:block;margin-top:2px;font-family:var(--body);font-size:.92rem;font-weight:400;color:var(--ink-dim)}
+.sp-meta p{margin:0;font-size:.98rem;line-height:1.45}
+.sp .cite{font-size:.9rem;line-height:1.4;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);color:var(--ink-dim)}
+@media (max-width:700px){.sp-reel{--h:280px}}
+@media (max-width:700px){.reel{--h:230px}}
+.lb{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 12px;background:rgba(3,8,11,.94)}
+.lb[hidden]{display:none}
+.lb figure{margin:0;min-width:0;max-width:min(92vw,1400px);display:grid;gap:10px;justify-items:center}
+.lb img{max-width:100%;max-height:78vh;width:auto;height:auto;object-fit:contain;border-radius:3px;background:#12222b}
+.lb figcaption{color:var(--ink);text-align:center;max-width:60rem;font-size:1rem;line-height:1.45}
+.fig+.fig{margin-top:14px}
+.fig>img{display:block;width:100%;height:auto;border-radius:3px;background:rgba(255,255,255,.06)}
+.fig.tall .ph img{aspect-ratio:4/5;object-fit:cover;object-position:var(--op,50% 50%)}
+.lb figcaption:empty{display:none}
+.lb-x,.lb-nav{font-family:var(--label);background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--ink);cursor:pointer;border-radius:3px;font-size:1.6rem;line-height:1;width:44px;height:44px;flex:none}
+.lb-x:hover,.lb-nav:hover{background:rgba(255,255,255,.18)}
+.lb-x{position:absolute;top:12px;right:12px}
+@media (max-width:620px){.lb img{max-height:70vh}.lb-prev,.lb-next{position:absolute;bottom:14px}.lb-prev{left:12px}.lb-next{right:12px}}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#top">Rounded Horizon</a>
+  <nav class="links" aria-label="Sections">
+    <a href="#horizon" data-sec="horizon"><b>01</b>Horizon</a>
+    <a href="#rock" data-sec="rock"><b>02</b>Rock</a>
+    <a href="#forest" data-sec="forest"><b>03</b>Forest</a>
+    <a href="#gaps" data-sec="gaps"><b>04</b>Gaps</a>
+    <a href="#furnace" data-sec="furnace"><b>05</b>Furnace</a>
+    <a href="#recovery" data-sec="recovery"><b>06</b>Recovery</a>
+    <a href="#today" data-sec="today"><b>07</b>Today</a>
+    <a href="#works" data-sec="works">Works Cited</a>
+  </nav>
+  <div class="now"><span class="cur" id="curName">Start</span><span class="cur"> · </span><span class="hs">Erosion </span><em id="erosionPct">0%</em></div>
+  <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="Title">
+    <p class="kicker">Research essay · Catoctin Mountain, Gambrill State Park, South Mountain</p>
+    <h1>What is That Rounded Horizon?</h1>
+    <p class="cue">The sharp peaks behind this page stand in for the ancestral Appalachians. Scroll, and they wear down.</p>
+  </section>
+
+  <!-- 01 -->
+  <section class="part" id="horizon" data-name="Horizon">
+    <header class="part-head"><span class="num">01</span><span class="era">Over a billion years</span><h2>How old is the horizon?</h2></header>
+    <div class="row">
+      <article class="essay">
+        <p class="tag"><span>¶ 1 of 10</span></p>
+        <p class="text" data-line="2">On the horizon all around me, I see the rounded, tree covered mountain peaks frequently described as one of the oldest ranges on Earth. It’s a popular tidbit that I’ve heard many times from many people, but this common claim is harder to define blurring the line between the ancient age of the foundational rocks themselves and the relatively more recent tectonic collisions that pushed those rocks skyward. Furthermore, there are factually older eroded mountain formations such as the Barberton Greenstone Belt found in South Africa (Brandt, D. et al. 9) or even the Black Hills in South Dakota (“Geologic Activity”- Mount Rushmore National Memorial). The Appalachians trace their aged foundations back more than a billion years (Southworth et al. 1). That extended history culminated in an ancestral mountain chain that once rivaled or exceeded the height of the modern Himalayas, stretching continuously across the once connected landmasses of ancient North America, Africa, and Europe (“Geology”). Focusing locally on the Blue Ridge province and more specifically on the Catoctin Mountain, Gambrill State Park areas, and the South Mountain to find how ancient mountain peaks wear down and affect history. Over hundreds of millions of years these mountains served as a towering geological barrier, supported a once vast ecosystem later desecrated and partially restored, and acted as barriers against expansion throughout recent human history whether that be colonial settlers or advancing militaries.</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card">
+          <h3>Two ages, easily confused</h3>
+          <p>The popular claim that these are some of the oldest mountains on Earth blurs two things: the age of the foundation rocks, and the age of the later collisions that pushed those rocks skyward.</p>
+          <p class="small">Two eroded formations that are factually older:</p>
+          <div class="chips"><span class="chip warm">Barberton Greenstone Belt, South Africa</span><span class="chip warm">Black Hills, South Dakota</span></div>
+        </div>
+        <div class="card">
+          <h3>The ancestral chain</h3>
+          <p>The Appalachians trace their foundations back more than a billion years. That history ended in a chain that rivaled or exceeded the modern Himalayas, running across the once connected landmasses of ancient North America, Africa and Europe.</p>
+        </div>
+        <div class="card">
+          <h3>Where the essay looks</h3>
+          <div class="chips"><span class="chip">Blue Ridge province</span><span class="chip">Catoctin Mountain</span><span class="chip">Gambrill State Park areas</span><span class="chip">South Mountain</span></div>
+          <p class="small">Three roles the mountains played:</p>
+          <ul class="list">
+            <li>A towering geological barrier</li>
+            <li>Home to a once vast ecosystem, later desecrated and partially restored</li>
+            <li>A barrier to expansion, for colonial settlers and advancing militaries</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+    <figure class="wide">
+      <button class="ph" type="button" data-full="img/f/overlook.jpg" data-cap="The view from the stone overlook over Middletown, Maryland, with ridgelines on the horizon." aria-label="Enlarge photo: The view from the stone overlook over Middletown, Maryland, with ridgelines on the horizon."><img src="img/t/overlook.jpg" width="1000" height="750" alt="" loading="lazy" decoding="async"></button>
+      <figcaption>The view from the stone overlook over Middletown, Maryland, with ridgelines on the horizon.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 02 -->
+  <section class="part" id="rock" data-name="Rock">
+    <header class="part-head"><span class="num">02</span><span class="era">1.1 billion years ago to today</span><h2>Reading the rocks</h2></header>
+    <div class="row">
+      <article class="essay">
+        <p class="tag"><span>¶ 2 of 10</span></p>
+        <p class="text" data-line="3">Understanding the true age of these mountains requires distinguishing between the much older foundational rocks and the subsequent tectonic uplifts and new rock formation that thrust this foundation upward to form the range seen eroded today. Defining the age of a mountain comes down to testing when the earliest components formed, through methods such as testing specific crystals and elements for radioactive half-life decay (Stelten). According to geological mapping by Scott Southworth and his colleagues at the U.S. Geological Survey, the history of the mountains begins roughly 1.1 billion years ago with the formation of deep granite and gneiss basement rock during the Grenville Orogeny (9-10), a massive continental collision and mountain forming event that occurred during the formation of the Rodinia supercontinent. Later, around 550 to 600 million years ago, Rodinia began rifting apart. As the crust stretched and thinned, deep valleys opened across what would become Maryland, filling with thick sheets of dark fast flowing basalt lava alongside thicker, silica rich rhyolite lava flows. Between volcanic episodes ancient rivers washed pebbles, cobbles and sand across the rift floor later buried by subsequent lava flows, hardening into quartz-pebble conglomerate and sandstone. Together, these volcanic and sedimentary layers created the Catoctin Formation (“Geology of Gambrill State Park”).</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card">
+          <h3>Four steps in deep time</h3>
+          <div class="axis" aria-hidden="true">
+            <div class="track"></div>
+            <i class="band b1" style="left:45.5%;width:4.5%"></i>
+            <i class="band b2" style="left:77.3%;width:22.7%"></i>
+            <i class="pin" style="left:0.5%"></i>
+            <i class="pin" style="left:47.7%"></i>
+            <i class="pin" style="left:68%"></i>
+            <i class="pin" style="left:88.6%"></i>
+            <span class="ax" style="left:0">1.1 billion years ago</span>
+            <span class="ax" style="right:0">Today</span>
+          </div>
+          <ol class="steps" id="deepSteps">
+            <li tabindex="0"><b>1.1 billion years ago · Grenville Orogeny</b><span>Deep granite and gneiss basement rock forms in a massive continental collision, during the formation of the Rodinia supercontinent.</span></li>
+            <li tabindex="0"><b>550 to 600 million years ago · Rodinia rifts</b><span>The crust stretches and thins. Deep valleys across what would become Maryland fill with dark basalt and silica rich rhyolite lava, with river-washed pebbles, cobbles and sand between eruptions. Together these layers make the Catoctin Formation.</span></li>
+            <li tabindex="0"><b>Late Paleozoic · Alleghenian Orogeny</b><span>Plates drift back together to assemble Pangea. The pressed layers have nowhere to go but up, slowly building the ancestral Appalachian Mountains.</span></li>
+            <li tabindex="0"><b>The last 250 million years · Erosion</b><span>Wind, rain and streams wear down towering alpine peaks once comparable to the Himalayas.</span></li>
+          </ol>
+          <p class="small">How age is tested: by dating when the earliest components formed, for example through specific crystals and elements and their radioactive half-life decay.</p>
+        </div>
+      </aside>
+    </div>
+    <div class="row flip">
+      <article class="essay">
+        <p class="tag"><span>¶ 3 of 10</span></p>
+        <p class="text" data-line="4">Hundreds of millions of years later, shifting tectonic plates drifted back together during the late Paleozoic Era to assemble the supercontinent Pangea, pressing together the sedimentary layers and leaving it nowhere to go but to compress and expand upward slowly building up the ancestral Appalachian Mountains during the Alleghenian Orogeny (Southworth et al. 9). Additionally, millions of years slowly colliding, squeezed and baked those deeply buried volcanic and sedimentary layers without completely melting the original rocks. Under these conditions the original dark basalt metamorphosed into dense greenstone, or meta-basalt, which gives the mountain rock its greenish hue, while the layers of rhyolite formed meta-rhyolite. Simultaneously, layers of ancient mud compressed into flakey, shiny phyllite (“Geology”). The tectonic movement pressed the once horizontal rock sheets, folding them into massive, overturned arches known as the Blue Ridge-South Mountain anticlinorium. Over the last 250 million years constant wind, rain, and streams gradually wore away towering alpine peaks once comparable to the Himalayas (“Geology”). Because quartzite is much more resistant to erosion, the formations found along the crests of Catoctin and South Mountain persisted with time, while differential erosion left the softer limestone and shale eroded creating the adjacent Middletown and Frederick valleys leaving behind the short ridges and wide valleys seen today (“Geology of Gambrill State Park”).</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card" id="metaCard">
+          <h3>What heat and pressure did</h3>
+          <div class="btns"><button class="btn" id="bakeBtn" type="button" aria-pressed="false">Squeeze and bake</button></div>
+          <div class="meta-row"><span class="sw" style="--c0:#2d3337;--c1:#4f7d60"></span><div><strong data-a="Basalt" data-b="Greenstone (meta-basalt)">Basalt</strong><span class="n" data-a="Dark, fast flowing lava" data-b="Dense greenstone, which gives the mountain rock its greenish hue">Dark, fast flowing lava</span></div></div>
+          <div class="meta-row"><span class="sw" style="--c0:#bda99b;--c1:#9da89a"></span><div><strong data-a="Rhyolite" data-b="Meta-rhyolite">Rhyolite</strong><span class="n" data-a="Thicker, silica rich lava" data-b="The same flows after millions of years of squeezing and baking">Thicker, silica rich lava</span></div></div>
+          <div class="meta-row"><span class="sw sheen" style="--c0:#7a6958;--c1:#8c97a3"></span><div><strong data-a="Ancient mud" data-b="Phyllite">Ancient mud</strong><span class="n" data-a="Soft sediment between the lava flows" data-b="Compressed into flakey, shiny phyllite">Soft sediment between the lava flows</span></div></div>
+          <p class="small" style="margin-top:8px">The collision squeezed and baked the buried layers without completely melting the original rocks.</p>
+        </div>
+        <div class="card" id="npsCard">
+          <h3>The rocks, up close</h3>
+          <figure class="fig">
+            <img src="img/nps/metabasalt-metarhyolite.jpg" width="440" height="125" alt="Two hand samples side by side: a green-gray rock on fallen leaves on the left and a dark gray rock on pale gravel on the right" loading="lazy" decoding="async">
+            <figcaption>Metabasalt (left) and metarhyolite began as igneous rocks that metamorphosed under intense heat and pressure (“Geology”).</figcaption>
+          </figure>
+          <figure class="fig">
+            <img src="img/nps/sedimentary-metamorphic.jpg" width="440" height="291" alt="Four hand samples in a grid: layered gray phyllite, white and rust colored quartzite, a thin gray slab of metagraywacke and speckled gray metaconglomerate" loading="lazy" decoding="async">
+            <figcaption>Clockwise from top left: phyllite, quartzite, metaconglomerate and metagraywacke. Each began as sedimentary deposits that were then metamorphosed (“Geology”).</figcaption>
+          </figure>
+        </div>
+        <div class="card" id="erodeCard">
+          <h3>Why the ridges stayed</h3>
+          <p class="small">The pressed sheets folded into massive, overturned arches, the Blue Ridge-South Mountain anticlinorium. Move the slider to wear them down.</p>
+          <svg viewBox="0 0 600 250" role="img" aria-label="Cross-section of folded rock wearing down, leaving two quartzite ridges between wide valleys">
+            <defs><clipPath id="ridgeClip"><rect x="92" y="0" width="116" height="250"/><rect x="372" y="0" width="116" height="250"/></clipPath></defs>
+            <path id="landPath" fill="#5b7a88"/>
+            <path id="quartzPath" clip-path="url(#ridgeClip)" fill="#b39a6c"/>
+            <g font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-size="15" letter-spacing="1" fill="#e9f0eb" text-anchor="middle">
+              <text x="150" y="22">CATOCTIN MOUNTAIN</text>
+              <text x="430" y="22">SOUTH MOUNTAIN</text>
+              <text x="4" y="46" fill="#a9bab6" text-anchor="start">FREDERICK VALLEY</text>
+              <text x="290" y="46" fill="#a9bab6">MIDDLETOWN VALLEY</text>
+            </g>
+          </svg>
+          <label class="lab" for="erodeRange"><span>Start</span><span>Last 250 million years</span></label>
+          <input type="range" id="erodeRange" min="0" max="100" value="0">
+          <div class="chips" style="margin-top:6px"><span class="chip" style="background:rgba(179,154,108,.2);border-color:rgba(179,154,108,.5)">Quartzite, resists erosion</span><span class="chip" style="background:rgba(91,122,136,.25);border-color:rgba(91,122,136,.6)">Limestone and shale, softer</span></div>
+          <p class="small" id="erodeNote" aria-live="polite">Folded rock layers form a high, broad landscape.</p>
+        </div>
+      </aside>
+    </div>
+    <div class="photos">
+      <div class="photos-head"><h3>From the trail: the rock itself</h3><div class="arrows"><button class="btn" type="button" data-reel="-1" aria-label="Scroll photos left">‹</button><button class="btn" type="button" data-reel="1" aria-label="Scroll photos right">›</button></div></div>
+      <div class="reel" tabindex="0" role="region" aria-label="Rock photos, scroll sideways">
+        <figure style="--ar:0.7500"><button class="ph" type="button" data-full="img/f/geosign.jpg" data-cap="Park sign: the Catoctin range is the eastern most range of the Blue Ridge, made primarily of metabasaltic greenstone." aria-label="Enlarge photo: Park sign: the Catoctin range is the eastern most range of the Blue Ridge, made primarily of metabasaltic greenstone."><img src="img/t/geosign.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button><figcaption>Park sign: the Catoctin range is the eastern most range of the Blue Ridge, made primarily of metabasaltic greenstone.</figcaption></figure>
+        <figure style="--ar:0.7500"><button class="ph" type="button" data-full="img/f/fold.jpg" data-cap="" data-alt="Layered rock standing on edge beside the trail" aria-label="Enlarge photo: Layered rock standing on edge beside the trail"><img src="img/t/fold.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button></figure>
+        <figure style="--ar:0.7500"><button class="ph" type="button" data-full="img/f/greenrock.jpg" data-cap="" data-alt="A green-gray rock on the forest floor" aria-label="Enlarge photo: A green-gray rock on the forest floor"><img src="img/t/greenrock.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button></figure>
+        <figure style="--ar:0.7500"><button class="ph" type="button" data-full="img/f/palerock.jpg" data-cap="" data-alt="Pale rock with dark patches beside darker rock, among fallen leaves" aria-label="Enlarge photo: Pale rock with dark patches beside darker rock, among fallen leaves"><img src="img/t/palerock.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button></figure>
+        <figure style="--ar:1.3333"><button class="ph" type="button" data-full="img/f/outcrop.jpg" data-cap="A lichen-covered, layered outcrop in the oak forest." aria-label="Enlarge photo: A lichen-covered, layered outcrop in the oak forest."><img src="img/t/outcrop.jpg" width="1000" height="750" alt="" loading="lazy" decoding="async"></button><figcaption>A lichen-covered, layered outcrop in the oak forest.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="part" id="forest" data-name="Forest">
+    <header class="part-head"><span class="num">03</span><span class="era">Before European settlers</span><h2>A forest of chestnut</h2></header>
+    <div class="row">
+      <article class="essay">
+        <p class="tag"><span>¶ 4 of 10</span></p>
+        <p class="text" data-line="5">Long before European settlers arrived, these weathered ridges supported a dense, old growth temperate forest dominated by the American chestnut, Castanea dentata. Prior to the twentieth century, the American chestnut comprised roughly a quarter of the eastern hardwood canopy across the Appalachian ridge and in mountainous western Maryland made up thirty six percent of the forest canopy (Russel 183). Unlike oaks and hickories, whose crop fluctuated dramatically in cycles, The American chestnut bloomed in late spring, producing abundant, reliable annual crops of nuts that sustained the ecosystem (Davis). Alongside the chestnut was an interconnected canopy of trees, the chestnut oak, white oak, northern red oak, and shagbark hickory along the drier ridgetops, while fast growing tulip poplars, American beech, and eastern hemlocks flourished in the cooler, moisture rich ravines and valleys. Beneath this canopy, dense thickets of evergreen mountain laurel and blooming serviceberry anchored the rocky slopes (“Trees and Shrubs”). A dependable caloric surplus sustained a thriving web of native wildlife: American black bears, white tailed deer, turkeys, passenger pigeons.</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card">
+          <h3>American chestnut's share of the canopy</h3>
+          <div class="share"><div class="lab"><span>Eastern hardwood canopy</span><span>roughly a quarter</span></div><div class="tr"><i style="width:25%"></i></div></div>
+          <div class="share"><div class="lab"><span>Mountainous western Maryland</span><span>36%</span></div><div class="tr"><i style="width:36%"></i></div></div>
+          <p class="small">Before the twentieth century. Oaks and hickories had crops that swung in cycles. The chestnut bloomed in late spring and gave abundant, reliable nuts every year.</p>
+        </div>
+        <div class="card">
+          <h3>What one looked like</h3>
+          <figure class="fig tall" style="--op:50% 100%"><button class="ph" type="button" data-full="img/f/chestnutgiant.jpg" data-cap="Fig. 1. Jim and Caroline Walker Shelton’s family standing by a large American chestnut tree below Tremont Falls, Great Smoky Mountains National Park, circa 1920 (“American Chestnut History”)." aria-label="Enlarge photo: Fig. 1. Jim and Caroline Walker Shelton’s family standing by a large American chestnut tree below Tremont Falls, Great Smoky Mountains National Park, circa 1920 (“American Chestnut History”)."><img src="img/t/chestnutgiant.jpg" width="600" height="900" alt="" loading="lazy" decoding="async"></button><figcaption>Fig. 1. Jim and Caroline Walker Shelton’s family standing by a large American chestnut tree below Tremont Falls, Great Smoky Mountains National Park, circa 1920 (“American Chestnut History”).</figcaption></figure>
+        </div>
+        <div class="card" id="zoneCard">
+          <h3>From ridgetop to ravine</h3>
+          <svg viewBox="0 0 600 220" role="img" aria-label="Profile of a ridge with ridgetops, slopes and ravines highlighted by zone">
+            <defs>
+              <clipPath id="landClip"><path id="hillClip" d="M0 110 C40 90 80 70 110 70 C150 70 190 120 230 160 C250 180 275 182 300 168 C340 140 370 66 410 62 C450 60 500 110 535 150 C560 172 585 172 600 168 L600 220 L0 220 Z"/></clipPath>
+            </defs>
+            <path d="M0 110 C40 90 80 70 110 70 C150 70 190 120 230 160 C250 180 275 182 300 168 C340 140 370 66 410 62 C450 60 500 110 535 150 C560 172 585 172 600 168 L600 220 L0 220 Z" fill="#26404a"/>
+            <g clip-path="url(#landClip)">
+              <g class="zone on" id="z-ridge"><rect x="30" y="0" width="160" height="220" fill="#86c7a3" opacity=".55"/><rect x="340" y="0" width="150" height="220" fill="#86c7a3" opacity=".55"/></g>
+              <g class="zone" id="z-ravine"><rect x="205" y="0" width="125" height="220" fill="#5aa7c4" opacity=".55"/><rect x="520" y="0" width="80" height="220" fill="#5aa7c4" opacity=".55"/></g>
+            </g>
+            <path class="zone" id="z-slope" d="M0 110 C40 90 80 70 110 70 C150 70 190 120 230 160 C250 180 275 182 300 168 C340 140 370 66 410 62 C450 60 500 110 535 150 C560 172 585 172 600 168" fill="none" stroke="#e6a45c" stroke-width="9" stroke-linecap="round"/>
+            <g fill="#86c7a3" opacity=".85">
+              <circle cx="70" cy="76" r="9"/><circle cx="96" cy="64" r="10"/><circle cx="124" cy="66" r="9"/><circle cx="154" cy="82" r="8"/>
+              <circle cx="380" cy="72" r="9"/><circle cx="408" cy="54" r="10"/><circle cx="438" cy="56" r="9"/><circle cx="466" cy="78" r="8"/>
+            </g>
+            <g fill="#3f8f6d" opacity=".9"><circle cx="262" cy="172" r="9"/><circle cx="284" cy="170" r="8"/><circle cx="560" cy="164" r="8"/><circle cx="580" cy="162" r="7"/></g>
+            <g font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-size="15" letter-spacing="1.2" fill="#e9f0eb" text-anchor="middle">
+              <text x="110" y="208">RIDGETOP</text><text x="270" y="208">RAVINE</text><text x="410" y="208">RIDGETOP</text><text x="560" y="208">RAVINE</text>
+            </g>
+          </svg>
+          <div class="btns" style="margin-top:12px" role="group" aria-label="Choose a zone">
+            <button class="btn" type="button" data-zone="ridge" aria-pressed="true">Ridgetops</button>
+            <button class="btn" type="button" data-zone="slope" aria-pressed="false">Rocky slopes</button>
+            <button class="btn" type="button" data-zone="ravine" aria-pressed="false">Ravines</button>
+          </div>
+          <div id="zonePanel" aria-live="polite">
+            <h4>Drier ridgetops</h4>
+            <p class="small">American chestnut shared the canopy with these trees.</p>
+            <div class="chips"><span class="chip">American chestnut</span><span class="chip">Chestnut oak</span><span class="chip">White oak</span><span class="chip">Northern red oak</span><span class="chip">Shagbark hickory</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Who the nuts fed</h3>
+          <p class="small">A dependable caloric surplus sustained a thriving web of native wildlife.</p>
+          <div class="chips"><span class="chip warm">American black bears</span><span class="chip warm">White tailed deer</span><span class="chip warm">Turkeys</span><span class="chip warm">Passenger pigeons</span></div>
+        </div>
+        <div class="card">
+          <h3>From the trail</h3>
+          <figure class="fig crop"><button class="ph" type="button" data-full="img/f/forestsign.jpg" data-cap="Park sign: a mid-latitude deciduous forest of oaks, hickory, maples and poplars." aria-label="Enlarge photo: Park sign: a mid-latitude deciduous forest of oaks, hickory, maples and poplars."><img src="img/t/forestsign.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button><figcaption>Park sign: a mid-latitude deciduous forest of oaks, hickory, maples and poplars.</figcaption></figure>
+        </div>
+      </aside>
+    </div>
+    <div class="photos" id="ecoPhotos">
+      <div class="photos-head"><h3>The forest, tree by tree</h3><div class="arrows"><button class="btn" type="button" data-reel="-1" aria-label="Scroll photos left">‹</button><button class="btn" type="button" data-reel="1" aria-label="Scroll photos right">›</button></div></div>
+      <p class="small" style="margin:0 0 12px">Ridgetop trees first, then the ravine trees, then the shrubs beneath the canopy. Scroll sideways or use the arrows, and select a photo to enlarge it.</p>
+      <div class="reel sp-reel" tabindex="0" role="region" aria-label="Trees and shrubs of the chestnut forest, scroll sideways">
+        <figure class="sp" style="--ar:0.6660;--op:50% 60%"><button class="ph" type="button" data-full="img/f/chestnutoak.jpg" data-cap="Chestnut oak (Jakec)." aria-label="Enlarge photo: Chestnut oak"><img src="img/t/chestnutoak.jpg" width="666" height="1000" alt="" loading="lazy" decoding="async"></button>
+          <div class="sp-meta"><span class="sp-zone z-ridge">Drier ridgetops</span><h4>Chestnut oak <i>Quercus montana</i></h4><p>A ridgetop oak that shared the canopy with the American chestnut.</p></div>
+          <figcaption class="cite">Chestnut oak (Jakec).</figcaption>
+        </figure>
+        <figure class="sp" style="--ar:1.2438;--op:50% 85%"><button class="ph" type="button" data-full="img/f/whiteoak.jpg" data-cap="White oak (Msact)." aria-label="Enlarge photo: White oak"><img src="img/t/whiteoak.jpg" width="1000" height="804" alt="" loading="lazy" decoding="async"></button>
+          <div class="sp-meta"><span class="sp-zone z-ridge">Drier ridgetops</span><h4>White oak <i>Quercus alba</i></h4><p>Another oak of the drier ridgetops, here an old tree with a wide, spreading crown.</p></div>
+          <figcaption class="cite">White oak (Msact).</figcaption>
+        </figure>
+        <figure class="sp" style="--ar:1.2500;--op:50% 70%"><button class="ph" type="button" data-full="img/f/redoak.jpg" data-cap="Northern red oak (“Photo of Red Oak in Field”)." aria-label="Enlarge photo: Northern red oak"><img src="img/t/redoak.jpg" width="750" height="600" alt="" loading="lazy" decoding="async"></button>
+          <div class="sp-meta"><span class="sp-zone z-ridge">Drier ridgetops</span><h4>Northern red oak <i>Quercus rubra</i></h4><p>The third ridgetop oak in the canopy, shown here in its fall color.</p></div>
+          <figcaption class="cite">Northern red oak (“Photo of Red Oak in Field”).</figcaption>
+        </figure>
+        <figure class="sp" style="--ar:0.6680;--op:50% 55%"><button class="ph" type="button" data-full="img/f/shagbark.jpg" data-cap="Shagbark hickory (Reisetter)." aria-label="Enlarge photo: Shagbark hickory"><img src="img/t/shagbark.jpg" width="668" height="1000" alt="" loading="lazy" decoding="async"></button>
+          <div class="sp-meta"><span class="sp-zone z-ridge">Drier ridgetops</span><h4>Shagbark hickory <i>Carya ovata</i></h4><p>The ridgetop hickory, easy to spot by its shaggy, peeling bark.</p></div>
+          <figcaption class="cite">Shagbark hickory (Reisetter).</figcaption>
+        </figure>
+        <figure class="sp" style="--ar:0.6670;--op:50% 70%"><button class="ph" type="button" data-full="img/f/tulippoplar.jpg" data-cap="Tulip poplar (Jean-Pol GRANDMONT)." aria-label="Enlarge photo: Tulip poplar"><img src="img/t/tulippoplar.jpg" width="667" height="1000" alt="" loading="lazy" decoding="async"></button>
+          <div class="sp-meta"><span class="sp-zone z-ravine">Ravines and valleys</span><h4>Tulip poplar <i>Liriodendron tulipifera</i></h4><p>A fast growing tree that flourished in the cooler, moisture rich ravines and valleys.</p></div>
+          <figcaption class="cite">Tulip poplar (Jean-Pol GRANDMONT).</figcaption>
+        </figure>
+        <figure class="sp" style="--ar:0.7500;--op:50% 50%"><button class="ph" type="button" data-full="img/f/beech.jpg" data-cap="American beech (Marqqq)." aria-label="Enlarge photo: American beech"><img src="img/t/beech.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button>
+          <div class="sp-meta"><span class="sp-zone z-ravine">Ravines and valleys</span><h4>American beech <i>Fagus grandifolia</i></h4><p>Grew in the same cool ravines and valleys, with smooth, pale gray bark.</p></div>
+          <figcaption class="cite">American beech (Marqqq).</figcaption>
+        </figure>
+        <figure class="sp" style="--ar:0.6609;--op:50% 60%"><button class="ph" type="button" data-full="img/f/hemlock.jpg" data-cap="Eastern hemlock (“Photo of Eastern Hemlock in Cemetery”)." aria-label="Enlarge photo: Eastern hemlock"><img src="img/t/hemlock.jpg" width="267" height="404" alt="" loading="lazy" decoding="async"></button>
+          <div class="sp-meta"><span class="sp-zone z-ravine">Ravines and valleys</span><h4>Eastern hemlock <i>Tsuga canadensis</i></h4><p>An evergreen that flourished in the shaded, moisture rich ravines and valleys.</p></div>
+          <figcaption class="cite">Eastern hemlock (“Photo of Eastern Hemlock in Cemetery”).</figcaption>
+        </figure>
+        <figure class="sp" style="--ar:1.3333;--op:50% 55%"><button class="ph" type="button" data-full="img/f/laurel.jpg" data-cap="Mountain laurel (Solem)." aria-label="Enlarge photo: Mountain laurel"><img src="img/t/laurel.jpg" width="1000" height="750" alt="" loading="lazy" decoding="async"></button>
+          <div class="sp-meta"><span class="sp-zone z-under">Beneath the canopy</span><h4>Mountain laurel <i>Kalmia latifolia</i></h4><p>Dense evergreen thickets that anchored the rocky slopes, shown here in bloom.</p></div>
+          <figcaption class="cite">Mountain laurel (Solem).</figcaption>
+        </figure>
+        <figure class="sp" style="--ar:0.7500;--op:50% 50%"><button class="ph" type="button" data-full="img/f/serviceberry.jpg" data-cap="Smooth serviceberry (“Photo of Smooth Serviceberry Bush”)." aria-label="Enlarge photo: Smooth serviceberry"><img src="img/t/serviceberry.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button>
+          <div class="sp-meta"><span class="sp-zone z-under">Beneath the canopy</span><h4>Smooth serviceberry <i>Amelanchier laevis</i></h4><p>A blooming shrub of the understory that helped hold the rocky slopes, shown here with ripening berries.</p></div>
+          <figcaption class="cite">Smooth serviceberry (“Photo of Smooth Serviceberry Bush”).</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="part" id="gaps" data-name="Gaps">
+    <header class="part-head"><span class="num">04</span><span class="era">September 1862</span><h2>Why the passes mattered</h2></header>
+    <div class="row">
+      <article class="essay">
+        <p class="tag"><span>¶ 5 of 10</span></p>
+        <p class="text" data-line="6">Beyond shaping ecological communities, the rugged topography dictated patterns of human movement, commerce, and warfare. Because Catoctin Mountain and South Mountain rise abruptly from the surrounding Piedmont and Hagerstown valleys as steep rocky walls, overland travel takes the path of least resistance, in this case funneling through a handful of natural gaps such as Turner’s Gap or Crampton’s Gap carved where ancient streams or fractured faults weakened the quartzite ridge. During the American Civil War, those same narrow passes transformed Frederick County’s mountains into vital military fortifications. In September 1862, Confederate General Robert E. Lee launched his first invasion of the North into Maryland, dividing his Army of Northern Virginia and using the parallel Catoctin and South Mountain ridges as a natural protective screen to shield his troop movements toward Harpers Ferry and Hagerstown (“South Mountain Battle Facts and Summary”). According to the South Mountain Heritage Society, Union Major General George B. McClellan obtained a misplaced copy of Lee’s operation orders, Special Orders No. 191, and moved his army westward to strike the scattered Confederate divisions before they could reunite (“Battle of South Mountain”). On September 14, 1862, Union forces assaulted the heavily defended mountain passes in the Battle of South Mountain, fighting up steep, boulder-strewn slopes and wooded ravines at Crampton’s and Turner’s Gaps. Although Confederate defenders held the high ground until nightfall, Union breakthroughs forced Lee to abandon his position and retreat toward Sharpsburg (“South Mountain Battle Facts and Summary”). This battle set the stage for the bloodiest day of the war during The Battle of Antietam.</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card">
+          <h3>Travel funnels through the gaps</h3>
+          <svg viewBox="0 0 600 210" role="img" aria-label="Plan view of a ridge wall with two gaps, Crampton's Gap and Turner's Gap, and travel routes funneling through them">
+            <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e6a45c"/></marker></defs>
+            <g fill="#4b5c68" stroke="#6e8190" stroke-width="1.5">
+              <rect x="0" y="88" width="172" height="40" rx="16"/>
+              <rect x="236" y="88" width="154" height="40" rx="16"/>
+              <rect x="456" y="88" width="144" height="40" rx="16"/>
+            </g>
+            <g fill="none" stroke="#e6a45c" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#ah)" opacity=".95">
+              <path d="M92 200 C92 160 204 160 204 118 L204 48"/>
+              <path d="M300 200 C300 160 204 160 204 118 L204 48"/>
+              <path d="M330 200 C330 160 423 160 423 118 L423 48"/>
+              <path d="M540 200 C540 160 423 160 423 118 L423 48"/>
+            </g>
+            <g font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-size="15" letter-spacing="1.2" text-anchor="middle">
+              <text x="204" y="30" fill="#e9f0eb">CRAMPTON'S GAP</text>
+              <text x="423" y="30" fill="#e9f0eb">TURNER'S GAP</text>
+              <text x="86" y="112" font-size="12.5" letter-spacing="1" fill="#dfe8e4">QUARTZITE RIDGE</text>
+              <text x="313" y="112" font-size="12.5" letter-spacing="1" fill="#dfe8e4">QUARTZITE RIDGE</text>
+              <text x="528" y="112" font-size="12.5" letter-spacing="1" fill="#dfe8e4">QUARTZITE RIDGE</text>
+            </g>
+          </svg>
+          <p class="small">Plan view, not to scale. Overland travel takes the path of least resistance, through gaps carved where ancient streams or fractured faults weakened the quartzite ridge.</p>
+        </div>
+        <div class="card">
+          <h3>The Maryland Campaign, in four steps</h3>
+          <ol class="steps num-steps" id="warSteps">
+            <li tabindex="0"><b>Lee crosses into Maryland</b><span>General Robert E. Lee launches his first invasion of the North, divides his Army of Northern Virginia and uses the parallel Catoctin and South Mountain ridges as a natural screen toward Harpers Ferry and Hagerstown.</span></li>
+            <li tabindex="0"><b>A misplaced order</b><span>Union Major General George B. McClellan obtains a copy of Lee's Special Orders No. 191 and moves west to strike the scattered Confederate divisions before they can reunite.</span></li>
+            <li tabindex="0"><b>September 14: the gaps</b><span>Union forces assault Crampton's and Turner's Gaps, fighting up steep, boulder-strewn slopes and wooded ravines.</span></li>
+            <li tabindex="0"><b>Nightfall</b><span>Confederate defenders hold the high ground until dark, but Union breakthroughs force Lee to retreat toward Sharpsburg. The stage is set for Antietam.</span></li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="part" id="furnace" data-name="Furnace">
+    <header class="part-head"><span class="num">05</span><span class="era">1774 to the 1920s</span><h2>Charcoal, clear-cutting and blight</h2></header>
+    <div class="row">
+      <article class="essay">
+        <p class="tag"><span>¶ 6 of 10</span></p>
+        <p class="text" data-line="7">While the Civil War temporarily scarred the mountain passes with artillery fire and trenches, nineteenth-century industry systematically stripped the surrounding forest at terrifying scale. Beginning in 1774, the Catoctin Iron Furnace, situated at the eastern foot of Catoctin Mountain near Thurmont, relied on immense quantities of hardwood charcoal to smelt local limonite iron ore into pig iron and cast-iron goods (“Thurmont Vista Charcoal Industry Exhibit”). Records of charcoal production describe the furnace when operating at full blast consumed roughly 800 bushels of charcoal per day, equivalent to one acre of mature mountain forest every single day (Charcoal: Catoctin Mountain Park). Over the furnace’s operational lifespan, it required wood cutters to harvest roughly 11,000 acres of mountain timber, clear cutting oak, hickory, and chestnut across Catoctin Mountain.</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card">
+          <h3>The furnace at full blast</h3>
+          <label class="lab" for="days"><span>Days of full operation</span><output id="daysOut" for="days">30</output></label>
+          <input type="range" id="days" min="1" max="365" value="30">
+          <div class="readout"><div><strong id="acres">30</strong><span>acres of mature mountain forest</span></div><div><strong id="bushels">24,000</strong><span>bushels of charcoal</span></div></div>
+          <div class="acre-grid" id="acreGrid" aria-hidden="true"></div>
+          <p class="small">Each square is one acre. Rates from the essay: about 800 bushels of charcoal and one acre of forest every day. Over its whole life the furnace needed roughly 11,000 acres.</p>
+        </div>
+        <div class="card">
+          <h3>Catoctin Iron Furnace</h3>
+          <dl class="facts">
+            <dt>Began</dt><dd>1774</dd>
+            <dt>Where</dt><dd>Eastern foot of Catoctin Mountain, near Thurmont</dd>
+            <dt>Made</dt><dd>Pig iron and cast-iron goods, smelted from local limonite iron ore</dd>
+            <dt>Fuel</dt><dd>Hardwood charcoal, from oak, hickory and chestnut</dd>
+          </dl>
+        </div>
+      </aside>
+    </div>
+    <div class="row flip">
+      <article class="essay">
+        <p class="tag"><span>¶ 7 of 10</span></p>
+        <p class="text" data-line="8">Alongside industrial charcoal production, commercial logging, subsistence hillside farming, and frequent human-caused wildfires left the mountain slopes severely eroded by the early twentieth century (“Rebuilding Resilient Forests”). Paradoxically, because chestnut stumps sprout vigorously after cutting or fire, repeated clear-cutting for the furnace temporarily increased the density of young, fast growing chestnut trees across the regrowing forest (Nowacki and Abrams 128). However, that ecological dominance vanished rapidly and suddenly following the devastating introduction of the invasive Asian bark fungal blight, Cryphonectria parasitica, first detected in New York in 1904 (Wang et al.). Sweeping southward down the Appalachian chain and in Maryland during the 1910s and 20s (Russell, 18), ultimately killing over four billion mature trees across eastern North America and reducing the once mighty American chestnut to near extinction.</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card">
+          <h3>Boom, then bust</h3>
+          <div class="flow">
+            <div><b>Cut and burned</b><span>Repeated clear-cutting for the furnace.</span></div>
+            <div><b>Chestnut sprouts back</b><span>Stumps sprout vigorously, so young chestnut density rises for a time.</span></div>
+            <div><b>Blight arrives</b><span>First detected in New York in 1904, then south down the chain. In Maryland during the 1910s and 20s.</span></div>
+            <div><b>Near extinction</b><span>Over four billion mature trees killed across eastern North America.</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Blight up close</h3>
+          <figure class="fig tall" style="--op:50% 42%"><button class="ph" type="button" data-full="img/f/blightcanker.jpg" data-cap="Blight canker and sporulation on an American chestnut tree. Courtesy of The American Chestnut Foundation (“TACF Media Library”)." aria-label="Enlarge photo: Blight canker and sporulation on an American chestnut tree. Courtesy of The American Chestnut Foundation (“TACF Media Library”)."><img src="img/t/blightcanker.jpg" width="667" height="1000" alt="" loading="lazy" decoding="async"></button><figcaption>Blight canker and sporulation on an American chestnut tree. Courtesy of The American Chestnut Foundation (“TACF Media Library”).</figcaption></figure>
+        </div>
+        <div class="card">
+          <h3>Other pressures on the slopes</h3>
+          <div class="chips"><span class="chip warm">Commercial logging</span><span class="chip warm">Subsistence hillside farming</span><span class="chip warm">Frequent human-caused wildfires</span></div>
+          <p class="small">By the early twentieth century these, with charcoal production, had left the mountain slopes severely eroded.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="part" id="recovery" data-name="Recovery">
+    <header class="part-head"><span class="num">06</span><span class="era">1935 to 1954</span><h2>From cut-over land to public park</h2></header>
+    <div class="row">
+      <article class="essay">
+        <p class="tag"><span>¶ 8 of 10</span></p>
+        <p class="text" data-line="9">By the early 1930s, the compounding impacts of industrial clear cutting, the chestnut blight, soil exhaustion, and severe drought left the Catoctin Mountain ecologically degraded and economically depressed (“Catoctin Recreational Demonstration Area”). Topsoil washed freely into streams, wildlife populations plummeted and the local families struggled to farm on depleted rocky acreage. In response, the federal government intervened in 1935 under the Resettlement Administration by purchasing more than 10,000 acres of cut over forest and failing mountain farms to establish the Catoctin Recreational Demonstration Area. Through President Franklin D. Roosevelt’s New Deal programs, young men enrolled in the Civilian Conservation Corps (CCC) and skilled workers with the Works Progress Administration (WPA) undertook massive ecological rehabilitation and infrastructure projects across both Catoctin mountain and neighboring Gambrill State park, which had been established after local conservationist James H. Gambrill Jr. donated the land to the state.</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card">
+          <h3>From the early 1930s to 1935</h3>
+          <div class="tri">
+            <div><h4>Pressures</h4><ul class="list warm"><li>Industrial clear cutting</li><li>Chestnut blight</li><li>Soil exhaustion</li><li>Severe drought</li></ul></div>
+            <div><h4>On the ground</h4><ul class="list"><li>Topsoil washed into streams</li><li>Wildlife populations plummeted</li><li>Families struggled to farm depleted rocky acreage</li></ul></div>
+            <div><h4>The response</h4><ul class="list"><li>1935: the Resettlement Administration buys more than 10,000 acres</li><li>Becomes the Catoctin Recreational Demonstration Area</li><li>New Deal CCC and WPA crews begin work</li></ul></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Gambrill State Park</h3>
+          <p>Established after local conservationist James H. Gambrill Jr. donated the land to the state.</p>
+        </div>
+        <div class="card">
+          <h3>From the trail</h3>
+          <div class="duo">
+            <figure class="fig"><button class="ph" type="button" data-full="img/f/logged.jpg" data-cap="Trail sign: in the 1930&#x27;s the area was so heavily logged that no tree stood taller than a fence post. In 1939 to 1940 the CCC planted 5,000 trees." aria-label="Enlarge photo: Trail sign: in the 1930&#x27;s the area was so heavily logged that no tree stood taller than a fence post. In 1939 to 1940 the CCC planted 5,000 trees."><img src="img/t/logged.jpg" width="749" height="1000" alt="" loading="lazy" decoding="async"></button><figcaption>Trail sign: in the 1930's the area was so heavily logged that no tree stood taller than a fence post. In 1939 to 1940 the CCC planted 5,000 trees.</figcaption></figure>
+            <figure class="fig"><button class="ph" type="button" data-full="img/f/ccc1933.jpg" data-cap="Trail sign: President Franklin Delano Roosevelt created the Civilian Conservation Corps in 1933." aria-label="Enlarge photo: Trail sign: President Franklin Delano Roosevelt created the Civilian Conservation Corps in 1933."><img src="img/t/ccc1933.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button><figcaption>Trail sign: President Franklin Delano Roosevelt created the Civilian Conservation Corps in 1933.</figcaption></figure>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="row flip">
+      <article class="essay">
+        <p class="tag"><span>¶ 9 of 10</span></p>
+        <p class="text" data-line="10">Working out of mountain camps, CCC and WPA crews stabilized eroding hillsides with stone check dams, constructed firebreaks and lookout towers to suppressed wildfires, planted thousands of native pine and hardwood trees, and built recreational overlooks, hiking trails, and camps. In 1954, the federal parkland was divided along Maryland Route 77 into two public reserves: Catoctin Mountain Park which is home to the presidential retreat camp David, and Cunningham Falls State Park preserving the recovering forest as public land (“Catoctin Recreational Demonstration Area”).</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card">
+          <h3>What the crews built and did</h3>
+          <ul class="list">
+            <li><b>Stone check dams</b> to stabilize eroding hillsides</li>
+            <li><b>Firebreaks and lookout towers</b> to suppress wildfires</li>
+            <li><b>Thousands of native pine and hardwood trees</b>, planted</li>
+            <li><b>Recreational overlooks, hiking trails and camps</b></li>
+          </ul>
+          <p class="small">Working out of mountain camps.</p>
+        </div>
+        <div class="card">
+          <h3>1954: one park becomes two</h3>
+          <p class="split-cap">Divided along Maryland Route 77</p>
+          <div class="split">
+            <div><b>Catoctin Mountain Park</b><span>Home to the presidential retreat, Camp David</span></div>
+            <i class="sp-line" aria-hidden="true"></i>
+            <div><b>Cunningham Falls State Park</b><span>Two public reserves preserving the recovering forest</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="photos">
+      <div class="photos-head"><h3>From the trail: the CCC at Gambrill</h3><div class="arrows"><button class="btn" type="button" data-reel="-1" aria-label="Scroll photos left">‹</button><button class="btn" type="button" data-reel="1" aria-label="Scroll photos right">›</button></div></div>
+      <div class="reel" tabindex="0" role="region" aria-label="CCC photos, scroll sideways">
+        <figure style="--ar:0.7500"><button class="ph" type="button" data-full="img/f/statue.jpg" data-cap="The Civilian Conservation Corps statue at Gambrill State Park." aria-label="Enlarge photo: The Civilian Conservation Corps statue at Gambrill State Park."><img src="img/t/statue.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button><figcaption>The Civilian Conservation Corps statue at Gambrill State Park.</figcaption></figure>
+        <figure style="--ar:1.3333"><button class="ph" type="button" data-full="img/f/steps.jpg" data-cap="Stone steps and walls of an overlook." aria-label="Enlarge photo: Stone steps and walls of an overlook."><img src="img/t/steps.jpg" width="1000" height="750" alt="" loading="lazy" decoding="async"></button><figcaption>Stone steps and walls of an overlook.</figcaption></figure>
+        <figure style="--ar:0.7500"><button class="ph" type="button" data-full="img/f/naturecenter.jpg" data-cap="The High Knob Nature Center, a log building." aria-label="Enlarge photo: The High Knob Nature Center, a log building."><img src="img/t/naturecenter.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button><figcaption>The High Knob Nature Center, a log building.</figcaption></figure>
+        <figure style="--ar:0.7500"><button class="ph" type="button" data-full="img/f/plaque.jpg" data-cap="Plaque honoring the Civilian Conservation Corps and the men who served, April 5, 1933 to June 30, 1942." aria-label="Enlarge photo: Plaque honoring the Civilian Conservation Corps and the men who served, April 5, 1933 to June 30, 1942."><img src="img/t/plaque.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button><figcaption>Plaque honoring the Civilian Conservation Corps and the men who served, April 5, 1933 to June 30, 1942.</figcaption></figure>
+        <figure style="--ar:0.7500"><button class="ph" type="button" data-full="img/f/centennial.jpg" data-cap="Maryland Forestry and Parks Centennial plaque on the Civilian Conservation Corps, 1933 to 1942." aria-label="Enlarge photo: Maryland Forestry and Parks Centennial plaque on the Civilian Conservation Corps, 1933 to 1942."><img src="img/t/centennial.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></button><figcaption>Maryland Forestry and Parks Centennial plaque on the Civilian Conservation Corps, 1933 to 1942.</figcaption></figure>
+        <figure style="--ar:1.3333"><button class="ph" type="button" data-full="img/f/panelccc.jpg" data-cap="Interpretive panel: The CCC at Gambrill State Park." aria-label="Enlarge photo: Interpretive panel: The CCC at Gambrill State Park."><img src="img/t/panelccc.jpg" width="1000" height="750" alt="" loading="lazy" decoding="async"></button><figcaption>Interpretive panel: The CCC at Gambrill State Park.</figcaption></figure>
+        <figure style="--ar:1.3333"><button class="ph" type="button" data-full="img/f/panelforward.jpg" data-cap="Interpretive panel: Moving Forests and Parks Ahead by 25 Years." aria-label="Enlarge photo: Interpretive panel: Moving Forests and Parks Ahead by 25 Years."><img src="img/t/panelforward.jpg" width="1000" height="750" alt="" loading="lazy" decoding="async"></button><figcaption>Interpretive panel: Moving Forests and Parks Ahead by 25 Years.</figcaption></figure>
+        <figure style="--ar:1.3333"><button class="ph" type="button" data-full="img/f/paneltree.jpg" data-cap="Interpretive panel: Roosevelt&#x27;s “Tree Army.”" aria-label="Enlarge photo: Interpretive panel: Roosevelt&#x27;s “Tree Army.”"><img src="img/t/paneltree.jpg" width="1000" height="750" alt="" loading="lazy" decoding="async"></button><figcaption>Interpretive panel: Roosevelt's “Tree Army.”</figcaption></figure>
+        <figure style="--ar:1.3333"><button class="ph" type="button" data-full="img/f/capsule.jpg" data-cap="Marker for a time capsule buried July 31, 2007, to be opened in 2106." aria-label="Enlarge photo: Marker for a time capsule buried July 31, 2007, to be opened in 2106."><img src="img/t/capsule.jpg" width="1000" height="750" alt="" loading="lazy" decoding="async"></button><figcaption>Marker for a time capsule buried July 31, 2007, to be opened in 2106.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="part" id="today" data-name="Today">
+    <header class="part-head"><span class="num">07</span><span class="era">Today</span><h2>The same horizon</h2></header>
+    <div class="row">
+      <article class="essay">
+        <p class="tag"><span>¶ 10 of 10</span></p>
+        <p class="text" data-line="11">I look out at that same horizon I’ve seen almost every day of my life, now with a new respect for the depth of character these slopes carry. The ancient reputation of the range is earned from the resilience of its quartzite ridges. They stand as an enduring and still running hourglass of geological and ecological events. their steep gaps dictated the movements of armies during the Civil War, their timber fueled early American industry before falling victim to clearcutting and blight, and those scarred slopes became a proving ground for New Deal conservation and forest recovery. Today, what appears to be a quiet unchanging mountain ridge covered by its usual canopy is in truth an evolving, never settling landscape still recovering from the ecological upheavals of recent past.</p>
+      </article>
+      <aside class="explain" aria-label="Explained">
+        <div class="card">
+          <h3>A still running hourglass</h3>
+          <div class="hg">
+            <svg viewBox="0 0 120 200" role="img" aria-label="Hourglass whose sand follows your scroll position" id="hgSvg">
+              <defs><clipPath id="hgClip"><path d="M20 10 H100 V20 C100 70 66 85 66 100 C66 115 100 130 100 180 V190 H20 V180 C20 130 54 115 54 100 C54 85 20 70 20 20 Z"/></clipPath></defs>
+              <g clip-path="url(#hgClip)">
+                <rect x="0" y="0" width="120" height="200" fill="rgba(255,255,255,.05)"/>
+                <rect id="sandTop" x="0" y="22" width="120" height="80" fill="#e6a45c"/>
+                <rect id="sandBot" x="0" y="190" width="120" height="0" fill="#e6a45c"/>
+                <line id="sandStream" class="stream" x1="60" y1="98" x2="60" y2="190" stroke="#e6a45c" stroke-width="2"/>
+              </g>
+              <path d="M20 10 H100 V20 C100 70 66 85 66 100 C66 115 100 130 100 180 V190 H20 V180 C20 130 54 115 54 100 C54 85 20 70 20 20 Z" fill="none" stroke="#a9bab6" stroke-width="3" stroke-linejoin="round"/>
+              <line x1="14" y1="10" x2="106" y2="10" stroke="#a9bab6" stroke-width="5" stroke-linecap="round"/>
+              <line x1="14" y1="190" x2="106" y2="190" stroke="#a9bab6" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card">
+          <h3>What the ridge decided</h3>
+          <ul class="list">
+            <li><b>Armies:</b> steep gaps dictated how armies moved in the Civil War.</li>
+            <li><b>Industry:</b> timber fueled early American industry, then fell to clearcutting and blight.</li>
+            <li><b>Conservation:</b> the scarred slopes became a proving ground for New Deal forest recovery.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="spacer" aria-hidden="true"></div>
+
+  <section class="part" id="works" data-name="Works Cited">
+    <div class="cites-wrap">
+      <h2>Works Cited</h2>
+      <ul class="cites">
+        <li data-line="14">"Battle of South Mountain." South Mountain Heritage Society, https://www.southmountainheritage.org/battle-of-south-mountain.html, Accessed 14 Nov. 2026.</li>
+        <li data-added="image">Blight canker and sporulation on an American chestnut tree. “TACF Media Library.” <i>The American Chestnut Foundation</i>, tacf.org/media-library/. Accessed 30 Nov. 2026.</li>
+        <li data-line="15">Brandt, D. et al. (2016) Geological Report and Inventory of the Makhonjwa Heritage Site, Mpumalanga. https://www.bmmlworldheritage.org/docs/NominationDossier2017/APPENDIX%20C%20Geological%20Inventory.pdf Accessed Nov. 15 2021.</li>
+        <li data-line="16">Catoctin Mountain Park Natural Resource Condition Assessment. National Park Service, U.S. Department of the Interior, ian.umces.edu/site/assets/files/11075/catoctin-mountain-park-natural-resources-condition-assessment-executive-summary.pdf. Accessed 23 Nov. 2026.</li>
+        <li data-line="17">"Catoctin Recreational Demonstration Area." National Park Service, U.S. Department of the Interior, 26 June 2025, www.nps.gov/cato/learn/historyculture/catorda.htm.</li>
+        <li data-line="18">Charcoal: Catoctin Mountain Park. National Park Service, U.S. Department of the Interior, npshistory.com/publications/cato/brochures/charcoal.pdf. Accessed 15 Nov. 2026.</li>
+        <li data-line="19">"The Civilian Conservation Corps in Maryland." Maryland Department of Natural Resources, dnr.maryland.gov/centennial/pages/centennial-notes/ccc_history_part_ii.aspx. Accessed 16 Nov. 2026.</li>
+        <li data-line="20">Davis, Ryan. “American Chestnut: Ghosts of Our Eastern Forests - Alliance for the Chesapeake Bay.” Alliance for the Chesapeake Bay, 29 Oct. 2018, www.allianceforthebay.org/2018/10/american-chestnut-ghosts-of-our-eastern-forests/.</li>
+        <li data-line="21">“Geologic Activity - Mount Rushmore National Memorial (U.S. National Park Service).” National Parks Service, 2 Oct. 2024, www.nps.gov/moru/learn/nature/geologicactivity.htm.</li>
+        <li data-line="22">"Geology.” Catoctin Mountain Park, U.S. National Park Service, April 26, 2016 www.nps.gov/cato/learn/nature/geology.htm. Accessed 16 Nov. 2026.</li>
+        <li data-added="image">Jakec. “Chestnut Oak in Weiser State Forest”. Wikimedia Commons, 26 August 2015, https://commons.wikimedia.org/wiki/File:Chestnut_Oak_in_Weiser_State_Forest.JPG.</li>
+        <li data-added="image">Jean-Pol GRANDMONT. “Liriodendron tulipifera (arbre)”, Wikimedia Commons, 4 May 2007, https://commons.wikimedia.org/wiki/File:Liriodendron_tulipifera_(arbre)_-_Laeken.JPG.</li>
+        <li data-added="image">Jim and Caroline Walker Shelton’s family standing by a large American chestnut tree below Tremont Falls, Great Smoky Mountains National Park, circa 1920. “American Chestnut History.” <i>The American Chestnut Foundation</i>, tacf.org/history-american-chestnut/. Accessed 30 Nov. 2026.</li>
+        <li data-added="image">Marqqq. “Beech With Branches”. Wikimedia Commons, October 2007, https://commons.wikimedia.org/wiki/File:Beech_with_Branches.jpg</li>
+        <li data-line="23">Maryland Geological Survey. Geology of Gambrill State Park. Maryland Department of Natural Resources, dnr.maryland.gov/publiclands/Documents/GambrillGeologyPamphlet.pdf. Accessed 16 Nov. 2026.</li>
+        <li data-added="image">Msact. “The Keeler Oak Tree in Mansfield Township, Burlington County, New Jersey”. Wikimedia Commons, 27 May 2013, https://commons.wikimedia.org/wiki/File:Keeler_Oak_Tree_-_distance_photo,_May_2013.jpg.</li>
+        <li data-line="24">Nowacki, Gregory J., and Marc D. Abrams. "The Demise of Fire and 'Mesophication' of Forests in the Eastern United States." BioScience, vol. 58, no. 2, 2008, pp. 123–138. https://doi.org/10.1641/B580207.</li>
+        <li data-line="25">“Park Archives: Catoctin Mountain Park.” Npshistory.Com, https://npshistory.com/publications/cato/index.htm. Accessed 28 Nov. 2026.</li>
+        <li data-added="image">“Photo of Eastern Hemlock in Cemetery”, “Eastern Hemlock”, Ohio Department of Natural Resources, https://ohiodnr.gov/discover-and-learn/plants-trees/needle-like-leaves/eastern-hemlock-tsuga+canadensis.</li>
+        <li data-added="image">“Photo of Red Oak in Field”. “Northern Red Oak Tree”, Wagon Wheel, https://www.wagonwheelinc.com/product/northern-red-oak-tree/</li>
+        <li data-added="image">“Photo of Smooth Serviceberry Bush”, “Smooth Serviceberry”, Prairie Restorations, https://www.prairieresto.com/plant/amelanchier-laevis/.</li>
+        <li data-line="26">"Rebuilding Resilient Forests." National Park Service, U.S. Department of the Interior, www.nps.gov/cato/learn/nature/forests.htm. Accessed 10 Nov. 2026.</li>
+        <li data-added="image">Reisetter, Christopher. “Shagbark Hickory tree”, Distinctive Shagbark Hickory is the January Tree of the Month, Natural Land Institute, 2024. https://www.naturalland.org/distinctive-shagbark-hickory-is-the-january-tree-of-the-month/</li>
+        <li data-line="27">Russell, Emily W. B. "Pre-Blight Distribution of Castanea dentata (Marsh.) Borkh." Bulletin of the Torrey Botanical Club, vol. 114, no. 2, 1987, pp. 183–190. https://doi.org/10.2307/2996129.</li>
+        <li data-added="image">Solem, Joanne. “Mountain Laurel Blooming in Howard Co., Maryland”, “Mountain Laurel Kalmia latifolia Linnaeus”, Maryland Biodiversity Project, 28 May 2013, https://www.marylandbiodiversity.com/species/1451.</li>
+        <li data-line="28">"South Mountain Battle Facts and Summary." American Battlefield Trust, www.battlefields.org/learn/civil-war/battles/south-mountain. Accessed 16 Nov. 2026.</li>
+        <li data-line="29">Southworth, Scott, et al. Geologic Map of the Frederick 30' x 60' Quadrangle, Maryland, Virginia, and West Virginia. U.S. Geological Survey, 2007, pp.9-10. https://pubs.usgs.gov/sim/2889/SIM2889Pamphlet.pdf</li>
+        <li data-line="30">Stelten, Mark. “A Beginner’s Guide to Dating (Rocks) | U.S. Geological Survey.” Usgs.Gov, 23 Oct. 2023, https://www.usgs.gov/observatories/yvo/news/a-beginners-guide-dating-rocks . Accessed 20 Nov, 2026.</li>
+        <li data-line="31">"Thurmont Vista Charcoal Industry Exhibit." National Park Service, U.S. Department of the Interior, 26 June 2025, www.nps.gov/cato/learn/historyculture/thurmont-vista-charcoal-industry-exhibit.htm.</li>
+        <li data-line="32">Tollo, Richard P., et al., editors. Proterozoic Tectonic Evolution of the Grenville Orogen in North America. Geological Society of America, 2004.</li>
+        <li data-line="33">"Trees and Shrubs." National Park Service, U.S. Department of the Interior, 1 May 2021, www.nps.gov/cato/learn/nature/treesandshrubs.htm.</li>
+        <li data-line="34">Wang, Shuai et al. “Field-Deployable Detection of Chestnut Blight Pathogen Cryphonectria parasitica Using Enzyme-Mediated Duplex Exponential Amplification.” Current issues in molecular biology vol. 47,9 762. 15 Sep. 2025, doi:10.3390/cimb47090762</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="end">Thank You</div>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button class="lb-x" id="lbClose" type="button" aria-label="Close photo">×</button>
+  <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Previous photo">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Next photo">›</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function clamp(x,a,b){return Math.min(b,Math.max(a,x))}
+function sm(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+function mixc(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function scl(a,k){return [Math.min(255,a[0]*k),Math.min(255,a[1]*k),Math.min(255,a[2]*k)]}
+function css(c){return 'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')'}
+function rgba(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a+')'}
+
+/* ---------- the mountain ---------- */
+var canvas=$('#scene'),ctx=canvas.getContext('2d'),off=document.createElement('canvas'),octx=off.getContext('2d');
+var W=0,H=0,dpr=1;
+var SKY0T=[8,14,26],SKY0B=[38,58,80],SKY1T=[84,124,150],SKY1B=[208,220,214];
+var ROCK=[108,118,130],SOIL=[116,94,70],FOREST=[30,72,54];
+var LAYERS=[
+ {base:.67,hA:.42,hR:.13,seed:1.3,scale:3.2,off:2.0,drift:1.1,haze:.74,shade:1.00,tree:2.6,snow:1},
+ {base:.75,hA:.35,hR:.11,seed:2.7,scale:3.9,off:8.0,drift:-1.4,haze:.50,shade:.92,tree:3.4,snow:1},
+ {base:.85,hA:.27,hR:.09,seed:3.9,scale:4.7,off:15.0,drift:1.7,haze:.26,shade:.80,tree:4.4,snow:.6},
+ {base:.97,hA:.16,hR:.07,seed:5.1,scale:5.8,off:23.0,drift:-2.0,haze:0,shade:.62,tree:5.6,snow:0}
+];
+function hash(i,seed){var s=Math.sin(i*127.1+seed*311.7)*43758.5453123;return s-Math.floor(s)}
+function vn(x,seed){var i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return hash(i,seed)*(1-u)+hash(i+1,seed)*u}
+function ridge(n){return 1-Math.abs(2*n-1)}
+function shape(u,L,e){
+  var x=u*L.scale+L.off+e*L.drift;
+  var n1=vn(x*.55,L.seed),n2=vn(x*1.7+13,L.seed),n3=vn(x*4.3+29,L.seed),n4=vn(x*9.7+47,L.seed);
+  var env=.35+.65*n1;
+  var alp=env*(.60*Math.pow(ridge(n2),1.35)+.28*Math.pow(ridge(n3),1.7)+.12*Math.pow(ridge(n4),1.9));
+  var rnd=.50*n1+.38*n2+.12*n3;
+  var t=sm(.08,.8,e);
+  return alp*(1-t)+rnd*t;
+}
+function drawLayer(c,L,li,e,f,surface,haze){
+  var step=3,n=Math.ceil(W/step)+2,i;
+  var portrait=H>W*1.15,vs=portrait?.8:1,lift=(portrait&&li<3)?.05:0;
+  var hFrac=L.hA+(L.hR-L.hA)*sm(0,1,e),baseY=(L.base+lift)*H,hPx=hFrac*H*vs;
+  var ys=new Float32Array(n),sh=new Float32Array(n);
+  for(i=0;i<n;i++){var s=shape(i*step/W,L,e);sh[i]=s;ys[i]=baseY-s*hPx}
+  var base=scl(surface,L.shade),q;
+  /* flat body, then slanted light and shadow facets that fade out toward the base */
+  c.beginPath();c.moveTo(0,H);for(i=0;i<n;i++)c.lineTo(i*step,ys[i]);c.lineTo((n-1)*step,H);c.closePath();
+  c.fillStyle=css(mixc(base,haze,L.haze));c.fill();
+  c.save();c.clip();
+  var fy0=baseY-hPx,fy1=baseY+.05*H,grads=[];
+  for(q=0;q<9;q++){
+    var lq=(q-4)/4,col=mixc(scl(base,1+.36*lq),haze,L.haze),gr=c.createLinearGradient(0,fy0,0,fy1);
+    gr.addColorStop(0,rgba(col,.95));gr.addColorStop(1,rgba(col,0));grads.push(gr);
+  }
+  for(i=0;i<n-1;i++){
+    var slope=(ys[i+1]-ys[Math.max(0,i-1)])/(2*step);
+    q=Math.round((clamp(-slope/1.1,-1,1)+1)*4);
+    if(q===4)continue;
+    var x0=i*step,dx=(fy1-ys[i])*.42;
+    c.beginPath();c.moveTo(x0,ys[i]);c.lineTo(x0+step+1,ys[i+1]);c.lineTo(x0+step+1+dx,fy1);c.lineTo(x0+dx,fy1);c.closePath();
+    c.fillStyle=grads[q];c.fill();
+  }
+  c.restore();
+  var gg=c.createLinearGradient(0,baseY-hPx,0,H);
+  if(li<3){gg.addColorStop(0,rgba(haze,0));gg.addColorStop(1,rgba(haze,.34*(1-li/3)+.06))}
+  else{gg.addColorStop(0,'rgba(3,9,14,0)');gg.addColorStop(1,'rgba(3,9,14,.45)')}
+  c.beginPath();c.moveTo(0,H);for(i=0;i<n;i++)c.lineTo(i*step,ys[i]);c.lineTo(W+step*2,H);c.closePath();c.fillStyle=gg;c.fill();
+  var sa=(1-sm(.08,.5,e))*L.snow;
+  if(sa>.02){
+    var thr=.46+.3*sm(0,.5,e);
+    c.beginPath();c.moveTo(0,ys[0]);
+    for(i=0;i<n;i++)c.lineTo(i*step,ys[i]);
+    for(i=n-1;i>=0;i--){
+      var t=Math.max(0,sh[i]-thr)/(1-thr);
+      var d=t>0?(t*hPx*.5+vn(i*.35,L.seed+5)*7*Math.min(1,t*4)):0;
+      c.lineTo(i*step,ys[i]+d);
+    }
+    c.closePath();c.fillStyle=rgba(mixc([240,246,252],haze,L.haze*.7),sa*.95);c.fill();
+  }
+  if(e<.8){
+    c.beginPath();c.moveTo(0,ys[0]);for(i=1;i<n;i++)c.lineTo(i*step,ys[i]);
+    c.strokeStyle='rgba(255,255,255,'+(.16*(1-e/.8))+')';c.lineWidth=1.2;c.stroke();
+  }
+  if(f>.02&&L.tree){
+    var rad=L.tree*(W<600?.8:1),sp=rad*1.5,cols=Math.ceil(W/sp)+1,rows=li===1?2:3;
+    var bk=[[],[],[],[]],tones=[],k,j;
+    var shifts=[0,.1,.2,.32];
+    for(k=0;k<4;k++)tones.push(css(mixc(mixc(scl(FOREST,L.shade),[98,130,68],shifts[k]),haze,L.haze)));
+    for(k=0;k<cols;k++){
+      if(hash(k,L.seed+9)>f*1.02)continue;
+      var x=k*sp+(hash(k,L.seed+3)-.5)*sp*.8;
+      var idx=Math.min(n-1,Math.max(0,Math.round(x/step)));
+      var y=ys[idx],rr=rad*(.75+hash(k,L.seed+7)*.6),tone=Math.floor(hash(k,L.seed+11)*4);
+      for(j=0;j<rows;j++){var b=bk[(tone+j)%4];b.push(x,y-rr*.35+j*rr*.95,rr)}
+    }
+    for(k=0;k<4;k++){
+      var b2=bk[k];if(!b2.length)continue;
+      c.fillStyle=tones[k];c.beginPath();
+      for(j=0;j<b2.length;j+=3){c.moveTo(b2[j]+b2[j+2],b2[j+1]);c.arc(b2[j],b2[j+1],b2[j+2],0,6.2832)}
+      c.fill();
+    }
+  }
+}
+function drawTerrain(e,f){
+  var c=octx;c.setTransform(dpr,0,0,dpr,0,0);
+  var sT=mixc(SKY0T,SKY1T,e),sB=mixc(SKY0B,SKY1B,e);
+  var g=c.createLinearGradient(0,0,0,H*.74);g.addColorStop(0,css(sT));g.addColorStop(1,css(sB));
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  var sa=1-sm(0,.45,e),k;
+  if(sa>.02){for(k=0;k<70;k++){c.fillStyle='rgba(255,255,255,'+((.25+.6*hash(k,5.5))*sa).toFixed(3)+')';c.beginPath();c.arc(hash(k,7.1)*W,hash(k,9.3)*H*.45,.4+hash(k,3.3)*1.0,0,6.2832);c.fill()}}
+  var ga=sm(.3,1,e)*.3;
+  if(ga>.01){var rg=c.createRadialGradient(W*.78,H*.52,0,W*.78,H*.52,H*.6);rg.addColorStop(0,'rgba(255,226,176,'+ga+')');rg.addColorStop(1,'rgba(255,226,176,0)');c.fillStyle=rg;c.fillRect(0,0,W,H)}
+  var ground=mixc(ROCK,SOIL,sm(.35,.7,e)),surface=mixc(ground,FOREST,f);
+  for(var li=0;li<LAYERS.length;li++)drawLayer(c,LAYERS[li],li,e,f,surface,sB);
+}
+var P=[];
+function initParticles(){P=[];var n=Math.round(clamp(W/18,28,80));for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.5,vx:-.2-Math.random()*.45,vy:.15+Math.random()*.5,a:.16+Math.random()*.3})}
+function drawParticles(dy,e){
+  ctx.fillStyle='rgb(228,238,242)';
+  for(var i=0;i<P.length;i++){
+    var p=P[i];
+    p.x+=p.vx;p.y+=p.vy-dy*.16*p.r;
+    if(p.x<-4)p.x=W+4;if(p.y>H+4)p.y=-4;if(p.y<-4)p.y=H+4;
+    ctx.globalAlpha=p.a*(1-e*.55);
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.2832);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+function size(){
+  var nw=window.innerWidth,nh=window.innerHeight;
+  if(W&&nw===W&&Math.abs(nh-H)<140)return false;
+  W=nw;H=nh;dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);off.width=canvas.width;off.height=canvas.height;
+  initParticles();return true;
+}
+
+/* ---------- scroll model ---------- */
+var endY=1,fk=[[0,0],[1,0]],secTop=[],secEls=$$('.part[data-name]'),navLinks=$$('.links a'),curName=$('#curName'),pctEl=$('#erosionPct'),fill=$('#meterFill');
+var sandTop=$('#sandTop'),sandBot=$('#sandBot'),sandStream=$('#sandStream');
+function pos(id){var el=document.getElementById(id);if(!el)return {t:0,h:1,b:1};var r=el.getBoundingClientRect(),sy=window.pageYOffset;return {t:r.top+sy,h:r.height,b:r.bottom+sy}}
+function measure(){
+  var vh=window.innerHeight,forest=pos('forest'),furnace=pos('furnace'),rec=pos('recovery'),today=pos('today');
+  endY=Math.max(1,today.b-vh*.6);
+  fk=[[0,0],[Math.max(1,forest.t-vh*.1),0],[forest.t+forest.h*.55,1],[furnace.t,1],[furnace.t+furnace.h*.6,.3],[rec.t,.12],[rec.t+rec.h*.75,.5],[today.b,.9]];
+  fk.sort(function(a,b){return a[0]-b[0]});
+  secTop=secEls.map(function(el){return el.getBoundingClientRect().top+window.pageYOffset});
+}
+function interp(y){
+  if(y<=fk[0][0])return fk[0][1];
+  for(var i=1;i<fk.length;i++){if(y<=fk[i][0]){var a=fk[i-1],b=fk[i],t=(y-a[0])/Math.max(1,b[0]-a[0]);return a[1]+(b[1]-a[1])*t}}
+  return fk[fk.length-1][1];
+}
+var eT=0,fT=0,eD=0,fD=0,pe=-1,pf=-1,lastY=0,curSec=-2;
+function setActive(y){
+  var vh=window.innerHeight,idx=-1;
+  for(var i=0;i<secTop.length;i++){if(secTop[i]<y+vh*.45)idx=i}
+  if(idx===curSec)return;curSec=idx;
+  var name=idx<0?'Start':secEls[idx].getAttribute('data-name'),id=idx<0?'':secEls[idx].id;
+  curName.textContent=name;
+  navLinks.forEach(function(a){a.classList.toggle('on',a.getAttribute('data-sec')===id)});
+}
+function ui(e){
+  pctEl.textContent=Math.round(e*100)+'%';
+  fill.style.transform='scaleX('+e.toFixed(4)+')';
+  if(sandTop){
+    var ft=1-.85*e,fb=.04+.86*e;
+    sandTop.setAttribute('y',(100-80*ft).toFixed(1));sandTop.setAttribute('height',(80*ft+2).toFixed(1));
+    sandBot.setAttribute('y',(190-90*fb).toFixed(1));sandBot.setAttribute('height',(90*fb+1).toFixed(1));
+    sandStream.setAttribute('y2',(190-90*fb).toFixed(1));
+  }
+}
+function frame(){
+  var y=window.pageYOffset,dy=y-lastY;lastY=y;
+  eT=clamp(y/endY,0,1);fT=interp(y+window.innerHeight*.5);
+  setActive(y);
+  if(reduce){eD=eT;fD=fT}else{
+    eD+=(eT-eD)*.13;fD+=(fT-fD)*.13;
+    if(Math.abs(eT-eD)<.0004)eD=eT;if(Math.abs(fT-fD)<.0004)fD=fT;
+  }
+  var changed=(eD!==pe||fD!==pf);
+  if(changed){drawTerrain(eD,fD);pe=eD;pf=fD;ui(eD)}
+  if(changed||!reduce){
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(off,0,0);
+    if(!reduce){ctx.setTransform(dpr,0,0,dpr,0,0);drawParticles(dy,eD)}
+  }
+  window.requestAnimationFrame(frame);
+}
+size();measure();
+(function init(){
+  var y=window.pageYOffset;eT=clamp(y/endY,0,1);fT=interp(y+window.innerHeight*.5);eD=eT;fD=fT;lastY=y;
+  drawTerrain(eD,fD);pe=eD;pf=fD;ui(eD);setActive(y);
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(off,0,0);
+  window.requestAnimationFrame(frame);
+})();
+var mq=0;
+function remeasure(){if(mq)return;mq=window.requestAnimationFrame(function(){mq=0;size()&&(pe=-1);measure()})}
+window.addEventListener('resize',remeasure);
+if(window.ResizeObserver)new ResizeObserver(remeasure).observe(document.body);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(remeasure);
+
+/* ---------- navigation ---------- */
+$$('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(ev){
+    var id=a.getAttribute('href').slice(1),el=document.getElementById(id);
+    if(!el)return;ev.preventDefault();
+    var top=id==='top'?0:el.getBoundingClientRect().top+window.pageYOffset-58;
+    window.scrollTo({top:top,behavior:reduce?'auto':'smooth'});
+  });
+});
+
+/* ---------- explainers ---------- */
+$$('.steps').forEach(function(list){
+  var items=$$('li',list),axis=list.parentElement.querySelector('.axis'),pins=axis?$$('.pin',axis):[];
+  function set(i){items.forEach(function(li,k){li.classList.toggle('on',k===i)});pins.forEach(function(p,k){p.classList.toggle('on',k===i)})}
+  items.forEach(function(li,i){['mouseenter','focus','click'].forEach(function(ev){li.addEventListener(ev,function(){set(i)})})});
+  set(0);
+});
+
+var bake=$('#bakeBtn'),metaCard=$('#metaCard');
+if(bake)bake.addEventListener('click',function(){
+  var on=bake.getAttribute('aria-pressed')!=='true';
+  bake.setAttribute('aria-pressed',on?'true':'false');
+  bake.textContent=on?'Back to the original rock':'Squeeze and bake';
+  metaCard.classList.toggle('baked',on);
+  $$('[data-a]',metaCard).forEach(function(el){el.textContent=el.getAttribute(on?'data-b':'data-a')});
+});
+
+var er=$('#erodeRange');
+function erodePath(t){
+  var te=t*t*(3-2*t),pts=[];
+  for(var x=0;x<=600;x+=6){
+    var h0=168+10*Math.sin(x/600*Math.PI*4);
+    var h1=62+8*Math.sin(x/600*Math.PI*3)+100*Math.exp(-Math.pow((x-150)/40,2))+100*Math.exp(-Math.pow((x-430)/40,2));
+    pts.push(x+' '+(250-(h0+(h1-h0)*te)).toFixed(1));
+  }
+  return 'M0 250 L'+pts.join(' L')+' L600 250 Z';
+}
+function erodeSet(){
+  var t=er.value/100,d=erodePath(t);
+  $('#landPath').setAttribute('d',d);$('#quartzPath').setAttribute('d',d);
+  $('#erodeNote').textContent=t<.25?'Folded rock layers form a high, broad landscape.':t<.85?'Wind, rain and streams strip away the softer limestone and shale first.':'The quartzite crests of Catoctin and South Mountain remain. The softer rock is gone, leaving the Middletown and Frederick valleys.';
+}
+if(er){er.addEventListener('input',erodeSet);erodeSet()}
+
+var ZONES={
+  ridge:{h:'Drier ridgetops',p:'American chestnut shared the canopy with these trees.',c:['American chestnut','Chestnut oak','White oak','Northern red oak','Shagbark hickory']},
+  slope:{h:'Rocky slopes beneath the canopy',p:'Dense thickets of evergreen mountain laurel and blooming serviceberry anchored the rocky slopes.',c:['Mountain laurel','Serviceberry']},
+  ravine:{h:'Cooler, moisture rich ravines and valleys',p:'Fast growing tulip poplars, American beech and eastern hemlocks flourished here.',c:['Tulip poplar','American beech','Eastern hemlock']}
+};
+var zbtns=$$('[data-zone]');
+zbtns.forEach(function(b){
+  b.addEventListener('click',function(){
+    var z=b.getAttribute('data-zone'),d=ZONES[z];
+    zbtns.forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});
+    ['ridge','slope','ravine'].forEach(function(k){$('#z-'+k).classList.toggle('on',k===z)});
+    var panel=$('#zonePanel');panel.textContent='';
+    var h=document.createElement('h4');h.textContent=d.h;panel.appendChild(h);
+    var p=document.createElement('p');p.className='small';p.textContent=d.p;panel.appendChild(p);
+    var cs=document.createElement('div');cs.className='chips';
+    d.c.forEach(function(n){var s=document.createElement('span');s.className='chip';s.textContent=n;cs.appendChild(s)});
+    panel.appendChild(cs);
+  });
+});
+
+var days=$('#days'),grid=$('#acreGrid'),cells=[];
+if(days&&grid){
+  for(var i=0;i<365;i++){var c=document.createElement('i');grid.appendChild(c);cells.push(c)}
+  var upd=function(){
+    var d=+days.value;
+    $('#daysOut').textContent=d;$('#acres').textContent=d.toLocaleString('en-US');$('#bushels').textContent=(d*800).toLocaleString('en-US');
+    for(var k=0;k<365;k++)cells[k].classList.toggle('cut',k<d);
+  };
+  days.addEventListener('input',upd);upd();
+}
+
+/* ---------- photos ---------- */
+$$('[data-reel]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var r=b.closest('.photos').querySelector('.reel');
+    r.scrollBy({left:(+b.getAttribute('data-reel'))*r.clientWidth*.8,behavior:reduce?'auto':'smooth'});
+  });
+});
+$$('.reel').forEach(function(r){
+  r.addEventListener('keydown',function(ev){
+    if(ev.key!=='ArrowRight'&&ev.key!=='ArrowLeft')return;
+    ev.preventDefault();
+    r.scrollBy({left:(ev.key==='ArrowRight'?1:-1)*r.clientWidth*.6,behavior:reduce?'auto':'smooth'});
+  });
+});
+var phs=$$('.ph'),lb=$('#lb'),lbImg=$('#lbImg'),lbCap=$('#lbCap'),lbIdx=-1,lbFrom=null;
+function lbShow(i){
+  lbIdx=(i+phs.length)%phs.length;
+  var b=phs[lbIdx],full=b.getAttribute('data-full'),want=lbIdx;
+  lbImg.src=b.querySelector('img').getAttribute('src');
+  lbImg.alt=b.getAttribute('data-cap')||b.getAttribute('data-alt')||'';
+  lbCap.textContent=b.getAttribute('data-cap');
+  var big=new Image();
+  big.onload=function(){if(lbIdx===want)lbImg.src=full};
+  big.src=full;
+}
+function lbOpen(i,from){lbFrom=from;lbShow(i);lb.hidden=false;document.documentElement.style.overflow='hidden';$('#lbClose').focus()}
+function lbClose(){lb.hidden=true;lbImg.removeAttribute('src');document.documentElement.style.overflow='';if(lbFrom)lbFrom.focus()}
+phs.forEach(function(b,i){b.addEventListener('click',function(){lbOpen(i,b)})});
+$('#lbClose').addEventListener('click',lbClose);
+$('#lbPrev').addEventListener('click',function(){lbShow(lbIdx-1)});
+$('#lbNext').addEventListener('click',function(){lbShow(lbIdx+1)});
+lb.addEventListener('click',function(ev){if(ev.target===lb)lbClose()});
+document.addEventListener('keydown',function(ev){
+  if(lb.hidden)return;
+  if(ev.key==='Escape')lbClose();
+  else if(ev.key==='ArrowLeft')lbShow(lbIdx-1);
+  else if(ev.key==='ArrowRight')lbShow(lbIdx+1);
+  else if(ev.key==='Tab'){
+    var f=[$('#lbClose'),$('#lbPrev'),$('#lbNext')],k=f.indexOf(document.activeElement);
+    ev.preventDefault();f[(k+(ev.shiftKey?-1:1)+f.length)%f.length].focus();
+  }
+});
+})();
+</script>
+</body>
+</html>
